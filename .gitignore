@@ -1,0 +1,7 @@
+.DS_Store
+logs
+*.pdf
+venv
+.idea
+__pycache__
+*.tar
