@@ -48,11 +48,6 @@ def tag(nature: List[AttributeNature], func: T) -> T:
     return func
 
 
-ip_map: Dict[str, str] = {
-    "SpringBoot_eu": "192.168.1.50:8080",
-    "SpringBoot_ap": "192.168.1.51:8080"
-}
-
 endpoint_map: Dict[str, Endpoint] = {
     "LoadHomepage": Endpoint(HttpMethod.GET, ""),
     "CheckVets": Endpoint(HttpMethod.GET, "vets.html"),

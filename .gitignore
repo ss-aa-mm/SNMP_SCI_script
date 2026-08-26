@@ -1,5 +1,7 @@
 .DS_Store
-logs
+/logs/
+/summaries/
+/traces/
 *.pdf
 venv
 .idea
