@@ -166,6 +166,6 @@ def produce_insights(model_name: str, exp_time: str):
 
 if __name__ == "__main__":
     MODEL: str = "MVC3"
-    TS: str = "2026-08-26_10:05:23"
+    TS: str = "2026-08-23_09:05:05"
     produce_insights(MODEL, TS)
 

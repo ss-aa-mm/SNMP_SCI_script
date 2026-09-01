@@ -52,6 +52,7 @@ endpoint_map: Dict[str, Endpoint] = {
     "LoadHomepage": Endpoint(HttpMethod.GET, ""),
     "CheckVets": Endpoint(HttpMethod.GET, "vets.html"),
     "LoadOwnersSearch": Endpoint(HttpMethod.GET, "owners/find"),
+    "LoadOwnerProfile": Endpoint(HttpMethod.GET, tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}")),
     "AddOwner": Endpoint(HttpMethod.POST, "owners/new",
                          tag([AttributeNature.GENERIC] * 4 + [AttributeNature.PHONE],
                              lambda first_name, last_name, address, city, telephone: {

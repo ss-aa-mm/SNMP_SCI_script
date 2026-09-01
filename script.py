@@ -17,12 +17,13 @@ from nodes import availableNodes, GCILookup, Node, calculate_sci_static
 from translation_table import endpoint_map, Endpoint, resolve, HttpMethod
 
 # --- CONFIGURATION ---
+enabledNodes: List[Node] = [n for n in availableNodes if n.enabled]
 SWITCH_IP: str = "192.168.1.254"
 COMMUNITY: str = "public"
 OID_PREFIX: str = "1.3.6.1.4.1.9.6.1.101.108.1.1."
 POWER_SUFFIX: str = "5.1."
 # SUFFIXES: List[str] = ["5.1.", "4.1.", "3.1."]  # POWER, CURRENT, VOLTAGE
-O_IDS: List[str] = [OID_PREFIX + POWER_SUFFIX + p for p in [dev.port for dev in availableNodes]]
+O_IDS: List[str] = [OID_PREFIX + POWER_SUFFIX + p for p in [dev.port for dev in enabledNodes]]
 INTERVAL: float = 1.0
 INPUT_FILE: str = "traces/MVC3.csv"
 MODEL_NAME: str = Path(INPUT_FILE).stem
@@ -61,7 +62,7 @@ async def start_logging(started: Event) -> None:
         writer.writerow(["Wall_Clock", "Relative_Time_S"] +
                         [f"{m}_{d}"
                          for m in ["Power_mW", "Interval_Operational_Carbon", "Interval_Embodied_Carbon"]
-                         for d in [dev.name for dev in availableNodes]
+                         for d in [dev.name for dev in enabledNodes]
                          ])
 
         try:
@@ -74,7 +75,7 @@ async def start_logging(started: Event) -> None:
                 interval: float = (current_wall_clock - last_time).total_seconds()
 
                 sci_list: List[Tuple[float, float]] = []
-                for ix, dev in enumerate(availableNodes):
+                for ix, dev in enumerate(enabledNodes):
                     sci_list.append(dev.calculate_sci(measurements[ix], interval, current_wall_clock, GCI))
                     latest_power[dev.name] = measurements[ix]
 
@@ -109,7 +110,7 @@ async def prepare_request(trace_line: Tuple[float, str, str, str], session: Clie
     delay: float
     delay, device, interaction, tier = trace_line
     await asyncio.sleep(delay)
-    execution_node: Node = next(d for d in availableNodes if d.name == device)
+    execution_node: Node = next(d for d in enabledNodes if d.name == device)
     base_url: str = execution_node.address
     endpoint: Endpoint = endpoint_map.get(interaction)
     if not base_url or not endpoint:
@@ -198,7 +199,7 @@ async def run_trace(sim_trace: List[Tuple[float, str, str, str]]) -> None:
 
 if __name__ == "__main__":
     initial_measurements: List[int] = get_snmp_values()  # To populate the power values and warm-up SNMP
-    for i, dev in enumerate(availableNodes):
+    for i, dev in enumerate(enabledNodes):
         latest_power[dev.name] = initial_measurements[i]
     trace: List[Tuple[float, str, str, str]] = []
     trace_replay: TextIO

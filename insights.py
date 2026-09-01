@@ -6,7 +6,7 @@ from pandas import DataFrame
 from nodes import availableNodes
 
 MODEL: str = "MVC3"
-TS: str = "2026-08-26_10:05:23"
+TS: str = "2026-08-23_09:05:05"
 LOG_PATHS: List[str] = []
 ref_unit: str
 for ref_unit in ["devices", "interactions"]:

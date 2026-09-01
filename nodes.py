@@ -44,6 +44,7 @@ class Node(NamedTuple):
     lca_carbon: float
     region: Region
     max_threads: int
+    enabled: bool
 
     def calculate_sci(self, power_mw: float, delta_time_s: float, utc_time: datetime, gci: GCILookup) -> (float, float):
         return calculate_sci_static(self, 1.0, power_mw, delta_time_s, utc_time, gci)
@@ -60,7 +61,7 @@ def calculate_sci_static(node: Node, resource_share: float, power_mw: float, del
 
 
 availableNodes: List[Node] = [
-    Node("LowEndEdgeNode", "192.168.1.52:8080", "5", 2.208e+8, 11200, Region.US_WEST_1, 3),
-    Node("BaselineEdgeNode", "192.168.1.50:8080", "4", 1.893e+8, 11200, Region.AP_NORTHEAST_1, 4),
-    Node("PerformanceEdgeNode", "192.168.1.51:8080", "3", 1.577e+8, 11200, Region.EU_WEST_1, 4)
+    Node("LowEndEdgeNode", "192.168.1.52:8080", "5", 2.208e+8, 11200, Region.US_WEST_1, 3, True),
+    Node("BaselineEdgeNode", "192.168.1.50:8080", "4", 1.893e+8, 11200, Region.AP_NORTHEAST_1, 4, True),
+    Node("PerformanceEdgeNode", "192.168.1.51:8080", "3", 1.577e+8, 11200, Region.EU_WEST_1, 4, True)
 ]
