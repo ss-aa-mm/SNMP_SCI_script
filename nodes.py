@@ -61,7 +61,7 @@ def calculate_sci_static(node: Node, resource_share: float, power_mw: float, del
 
 
 availableNodes: List[Node] = [
-    Node("LowEndEdgeNode", "192.168.1.52:8080", "5", 2.208e+8, 11200, Region.US_WEST_1, 3, True),
-    Node("BaselineEdgeNode", "192.168.1.50:8080", "4", 1.893e+8, 11200, Region.AP_NORTHEAST_1, 4, True),
-    Node("PerformanceEdgeNode", "192.168.1.51:8080", "3", 1.577e+8, 11200, Region.EU_WEST_1, 4, True)
+    Node("LowEndEdgeNode", "192.168.1.52", "5", 2.208e+8, 11200, Region.US_WEST_1, 3, True),
+    Node("BaselineEdgeNode", "192.168.1.50", "4", 1.893e+8, 11200, Region.AP_NORTHEAST_1, 4, True),
+    Node("PerformanceEdgeNode", "192.168.1.51", "3", 1.577e+8, 11200, Region.EU_WEST_1, 4, True)
 ]

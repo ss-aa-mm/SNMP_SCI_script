@@ -14,7 +14,7 @@ from aiohttp import ClientResponse, ClientSession
 
 from insights_new import produce_insights
 from nodes import availableNodes, GCILookup, Node, calculate_sci_static
-from translation_table import endpoint_map, Endpoint, resolve, HttpMethod
+from translation_table import endpoint_map, Endpoint, resolve, HttpMethod, Architecture
 
 # --- CONFIGURATION ---
 enabledNodes: List[Node] = [n for n in availableNodes if n.enabled]
@@ -25,8 +25,9 @@ POWER_SUFFIX: str = "5.1."
 # SUFFIXES: List[str] = ["5.1.", "4.1.", "3.1."]  # POWER, CURRENT, VOLTAGE
 O_IDS: List[str] = [OID_PREFIX + POWER_SUFFIX + p for p in [dev.port for dev in enabledNodes]]
 INTERVAL: float = 1.0
-INPUT_FILE: str = "traces/MVC3.csv"
+INPUT_FILE: str = "traces/MS_MOCK2.csv"
 MODEL_NAME: str = Path(INPUT_FILE).stem
+ARCHITECTURE: Architecture = Architecture.MS if MODEL_NAME.startswith("MS") else Architecture.MVC
 EXP_START_TIME: str = datetime.now().strftime('%Y-%m-%d_%H:%M:%S')
 OUTPUT_FILE: str = f"logs/log_devices_{MODEL_NAME}_{EXP_START_TIME}.csv"
 OUTPUT_INTERACTIONS_FILE: str = f"logs/log_interactions_{MODEL_NAME}_{EXP_START_TIME}.csv"
@@ -112,20 +113,25 @@ async def prepare_request(trace_line: Tuple[float, str, str, str], session: Clie
     await asyncio.sleep(delay)
     execution_node: Node = next(d for d in enabledNodes if d.name == device)
     base_url: str = execution_node.address
-    endpoint: Endpoint = endpoint_map.get(interaction)
+    endpoint: Endpoint = endpoint_map.get(ARCHITECTURE).get(interaction)
     if not base_url or not endpoint:
+        print("WARNING: Unknown url or endpoint!!")
         return "", "", 0, 0
-    path: str = resolve(endpoint.location)
-    full_url: str = f"http://{base_url}/{path}"
-    data: Optional[Dict[str, str]] = resolve(endpoint.form_data)
+    path: str = resolve(endpoint.location, ARCHITECTURE)
+    full_url: str = f"http://{base_url}:{endpoint.port}/{path}"
+    data: Optional[Dict[str, str]] = resolve(endpoint.form_data, ARCHITECTURE)
     print(f"t {delay}: {endpoint.method} invocation at {full_url}")
     resp: ClientResponse
     try:
         req_start: float = time.time()
         start_wall_clock: str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         if endpoint.method == HttpMethod.POST:
-            async with session.post(full_url, data=data) as resp:
-                await resp.release()
+            if ARCHITECTURE == Architecture.MVC:
+                async with session.post(full_url, data=data) as resp:
+                    await resp.release()
+            else:
+                async with session.post(full_url, json=data) as resp:
+                    await resp.release()
         else:
             async with session.get(full_url) as resp:
                 await resp.release()

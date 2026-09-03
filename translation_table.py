@@ -11,6 +11,11 @@ class HttpMethod(StrEnum):
     POST = "POST"
 
 
+class Architecture(StrEnum):
+    MVC = "mvc"
+    MS = "ms"
+
+
 class AttributeNature(StrEnum):
     GENERIC = "generic"
     USER_ID = "user_id"
@@ -36,6 +41,7 @@ class FormProtocol(TaggedComponent, Protocol):
 
 class Endpoint(NamedTuple):
     method: HttpMethod
+    port: str
     location: Union[str, LocationProtocol]
     form_data: Optional[FormProtocol] = None
 
@@ -48,36 +54,77 @@ def tag(nature: List[AttributeNature], func: T) -> T:
     return func
 
 
-endpoint_map: Dict[str, Endpoint] = {
-    "LoadHomepage": Endpoint(HttpMethod.GET, ""),
-    "CheckVets": Endpoint(HttpMethod.GET, "vets.html"),
-    "LoadOwnersSearch": Endpoint(HttpMethod.GET, "owners/find"),
-    "LoadOwnerProfile": Endpoint(HttpMethod.GET, tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}")),
-    "AddOwner": Endpoint(HttpMethod.POST, "owners/new",
-                         tag([AttributeNature.GENERIC] * 4 + [AttributeNature.PHONE],
-                             lambda first_name, last_name, address, city, telephone: {
-                             "firstName": first_name,
-                             "lastName": last_name,
-                             "address": address,
-                             "city": city,
-                             "telephone": telephone
-                             })),
-    "FindOwners": Endpoint(HttpMethod.GET,
-                           tag([AttributeNature.GENERIC], lambda last_name: f"owners?lastName={last_name}")),
-    "AddPet": Endpoint(HttpMethod.POST, tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}/pets/new"),
-                       tag([AttributeNature.GENERIC, AttributeNature.PAST_DATE, AttributeNature.PET],
-                           lambda name, birth_date, pet_type: {
-                           "name": name,
-                           "birthDate": birth_date,
-                           "type": pet_type
-                       })),
-    "AddVisit": Endpoint(HttpMethod.POST, tag([AttributeNature.USER_ID, AttributeNature.PET_ID],
-                                              lambda user_id, pet_id: f"owners/{user_id}/pets/{pet_id}/visits/new"),
-                         tag([AttributeNature.FUTURE_DATE, AttributeNature.GENERIC],
-                             lambda visit_date, description: {
-                             "date": visit_date,
-                             "description": description
-                         }))
+endpoint_map: Dict[Architecture, Dict[str, Endpoint]] = {
+    Architecture.MVC: {
+        "LoadHomepage": Endpoint(HttpMethod.GET, "8080", ""),
+        "CheckVets": Endpoint(HttpMethod.GET, "8080", "vets.html"),
+        "LoadOwnersSearch": Endpoint(HttpMethod.GET, "8080", "owners/find"),
+        "LoadOwnerProfile": Endpoint(HttpMethod.GET, "8080",
+                                     tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}")),
+        "AddOwner": Endpoint(HttpMethod.POST, "8080", "owners/new",
+                             tag([AttributeNature.GENERIC] * 4 + [AttributeNature.PHONE],
+                                 lambda first_name, last_name, address, city, telephone: {
+                                     "firstName": first_name,
+                                     "lastName": last_name,
+                                     "address": address,
+                                     "city": city,
+                                     "telephone": telephone
+                                 })),
+        "FindOwners": Endpoint(HttpMethod.GET, "8080",
+                               tag([AttributeNature.GENERIC], lambda last_name: f"owners?lastName={last_name}")),
+        "AddPet": Endpoint(HttpMethod.POST, "8080",
+                           tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}/pets/new"),
+                           tag([AttributeNature.GENERIC, AttributeNature.PAST_DATE, AttributeNature.PET],
+                               lambda name, birth_date, pet_type: {
+                                   "name": name,
+                                   "birthDate": birth_date,
+                                   "type": pet_type
+                               })),
+        "AddVisit": Endpoint(HttpMethod.POST, "8080",
+                             tag([AttributeNature.USER_ID, AttributeNature.PET_ID],
+                                 lambda user_id, pet_id: f"owners/{user_id}/pets/{pet_id}/visits/new"),
+                             tag([AttributeNature.FUTURE_DATE, AttributeNature.GENERIC],
+                                 lambda visit_date, description: {
+                                     "date": visit_date,
+                                     "description": description
+                                 }))
+    },
+    Architecture.MS: {
+            "LoadHomepage": Endpoint(HttpMethod.GET, "8080", ""),
+            "CheckVets": Endpoint(HttpMethod.GET, "8083", "vets"),
+            "LoadOwnersSearch": Endpoint(HttpMethod.GET, "8081", "owners"),
+            "LoadOwnerProfile": Endpoint(HttpMethod.GET, "8081",
+                                         tag([AttributeNature.USER_ID],
+                                             lambda user_id: f"owners/{user_id}")),
+            "AddOwner": Endpoint(HttpMethod.POST, "8081", "owners",
+                                 tag([AttributeNature.GENERIC] * 4 + [AttributeNature.PHONE],
+                                     lambda first_name, last_name, address, city, telephone: {
+                                         "firstName": first_name,
+                                         "lastName": last_name,
+                                         "address": address,
+                                         "city": city,
+                                         "telephone": telephone
+                                     })),
+            "FindOwners": Endpoint(HttpMethod.GET, "8081",
+                                   tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}")),
+            "AddPet": Endpoint(HttpMethod.POST, "8081",
+                               tag([AttributeNature.USER_ID], lambda user_id: f"owners/{user_id}/pets"),
+                               tag([AttributeNature.GENERIC, AttributeNature.PAST_DATE, AttributeNature.PET],
+                                   lambda name, birth_date, pet_type: {
+                                       "id": 0,
+                                       "name": name,
+                                       "birthDate": birth_date,
+                                       "typeId": pet_type
+                                   })),
+            "AddVisit": Endpoint(HttpMethod.POST, "8082",
+                                 tag([AttributeNature.USER_ID, AttributeNature.PET_ID],
+                                     lambda user_id, pet_id: f"owners/{user_id}/pets/{pet_id}/visits"),
+                                 tag([AttributeNature.FUTURE_DATE, AttributeNature.GENERIC],
+                                     lambda visit_date, description: {
+                                         "date": visit_date,
+                                         "description": description
+                                     }))
+        }
 }
 
 DEFAULT_PET_MAP: Dict[int, List[int]] = {
@@ -95,7 +142,7 @@ DEFAULT_PET_MAP: Dict[int, List[int]] = {
 last_chosen_user_id: int = 1
 
 
-def gen_random_arg(nature: AttributeNature) -> Union[str, int]:
+def gen_random_arg(nature: AttributeNature, arch: Architecture) -> Union[str, int]:
     characters: str
     start_date: datetime
     global last_chosen_user_id
@@ -105,9 +152,11 @@ def gen_random_arg(nature: AttributeNature) -> Union[str, int]:
     elif nature == AttributeNature.PET_ID:
         return random.choice(DEFAULT_PET_MAP.get(last_chosen_user_id))
     elif nature == AttributeNature.PHONE:
-        return ''.join(random.choices(string.digits, k=10))
+        digit_num: int = 10 if arch == Architecture.MVC else 12
+        return ''.join(random.choices(string.digits, k=digit_num))
     elif nature == AttributeNature.PET:
-        return random.choice(["bird", "cat", "dog", "hamster", "lizard", "snake"])
+        available_pets: List[str] = ["cat", "dog", "lizard", "snake", "bird", "hamster"]
+        return random.choice(available_pets) if arch == Architecture.MVC else random.randrange(len(available_pets)) + 1
     elif nature == AttributeNature.PAST_DATE:
         start_date = datetime.now()
         return (start_date - timedelta(days=random.randint(1, 30))).strftime("%Y-%m-%d")
@@ -119,7 +168,8 @@ def gen_random_arg(nature: AttributeNature) -> Union[str, int]:
         return ''.join(random.choices(characters, k=8))
 
 
-def resolve(component: Union[None, str, LocationProtocol, FormProtocol]) -> Union[None, str, Dict[str, str]]:
+def resolve(component: Union[None, str, LocationProtocol, FormProtocol], architecture: Architecture)\
+        -> Union[None, str, Dict[str, str]]:
     if hasattr(component, "sig"):
-        return component(*[gen_random_arg(nat) for nat in component.sig])
+        return component(*[gen_random_arg(nat, architecture) for nat in component.sig])
     return component
